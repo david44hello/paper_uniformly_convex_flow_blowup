@@ -8,6 +8,7 @@ public import GradientFlowBlowup5D.Proofs.AuxFlux
 public import GradientFlowBlowup5D.Proofs.EnergyUniqueness
 public import GradientFlowBlowup5D.Proofs.BlowupAndHigherDim
 public import GradientFlowBlowup5D.Proofs.Bridge3D
+public import GradientFlowBlowup5D.Proofs.EnergyContinuation
 public import GradientFlowBlowup5D.Proofs.Corollary13
 public import TorusGradFlow.Proofs.LocalProfile
 public import TorusGradFlow.Proofs.AuxiliaryFlux
@@ -26,13 +27,14 @@ Unbounded Only from 5D On*):
    blowup on $\mathbb{T}^n$ for $n = 5$ and every $n > 5$ with $m = 73$, exact blowup rate
    $(-t)^{-1/200}$, and exact terminal trace rate $\operatorname{dist}(x, \{0\} \times
    \mathbb{T}^{n-5})^{-1/100}$.
-3. `corollary_1_3_sharp` (Corollary 1.3, `\label{sharp}`, proved in the library given explicit
-   hypotheses `EnergyContinuationHypothesis` from Section 5.2 and `NecasSverakRegularity` from
-   Nečas–Šverák 1991, Corollary to Theorem 1, p. 9, parts (i) and (iii)): sharp dimension
-   thresholds $n \ge 3$ and $n \ge 5$.
+3. `corollary_1_3_sharp` (Corollary 1.3, `\label{sharp}`, proved with Section 5.2 energy
+   continuation discharged unconditionally inside Lean, taking only the cited theorem
+   `NecasSverakRegularity` from Nečas–Šverák 1991, Corollary to Theorem 1, p. 9, parts (i)
+   and (iii)): sharp dimension thresholds $n \ge 3$ and $n \ge 5$.
 4. Supporting results proved in the library: `lemma_2_2_aux_flux_3d` (Lemma 2.2 in $n = 3$),
    `lemma_2_2_aux_flux_5d` (Lemma 2.2 in $n = 5$), `lemma_3_1_gap` (Lemma 3.1),
-   `lemma_4_1_cone_certificate` (Lemma 4.1), and `section_5_1_energy_uniqueness` (Section 5.1).
+   `lemma_4_1_cone_certificate` (Lemma 4.1), `section_5_1_energy_uniqueness` (Section 5.1),
+   and `section_5_2_energy_continuation` (Section 5.2).
 
 The comments in this library are brief guides; the Lean statements themselves are authoritative.
 -/
@@ -118,9 +120,10 @@ theorem theorem_1_2_main5 (n : ℕ) (hn : 5 ≤ n) :
           vecNorm (u x 0) ≤ C₂ * (distToSingSet hn x) ^ (-(1 : ℝ) / 100)) :=
   theorem_1_proved n hn
 
-/-- **Corollary 1.3** (`\label{sharp}`, The two dimension thresholds — conditional on
-`EnergyContinuationHypothesis` from Section 5.2 and `NecasSverakRegularity` from Nečas–Šverák
-1991, Corollary to Theorem 1, p. 9, parts (i) and (iii); forward directions are unconditional):
+/-- **Corollary 1.3** (`\label{sharp}`). The proof supplies Section 5.2 forward
+energy continuation internally. It uses only the cited interior regularity
+premise `NecasSverakRegularity` from Nečas–Šverák 1991, Corollary to Theorem 1, p. 9, parts (i)
+and (iii) for nonexistence. Both existence implications are unconditional.
 For every $n \ge 1$:
 - **(i)** There exist $m \ge 1$, a smooth uniformly convex density $F$, and smooth periodic data
   at $t = -1$ whose energy solution on $[-1, 0]$ is smooth for $t < 0$ and has a trace at $t = 0$
@@ -129,7 +132,6 @@ For every $n \ge 1$:
   at $t = -1$ whose energy solution on $[-1, 0]$ is smooth for $t < 0$ and unbounded on
   $\mathbb{T}^n \times [-1, 0)$, if and only if $n \ge 5$. -/
 theorem corollary_1_3_sharp
-    (hCont : EnergyContinuationHypothesis)
     (hNS : NecasSverakRegularity)
     (n : ℕ) (hn : 1 ≤ n) :
     ((∃ (m : ℕ) (lam Lam : ℝ) (F : Mat m n → ℝ)
@@ -156,7 +158,7 @@ theorem corollary_1_3_sharp
         ContDiffOn ℝ ∞ (fun p : (Fin n → ℝ) × ℝ => u p.1 p.2)
           (Set.univ ×ˢ Set.Ico (-1 : ℝ) 0) ∧
         ¬ ∃ M : ℝ, ∀ x : Fin n → ℝ, ∀ t ∈ Set.Ico (-1 : ℝ) 0, vecNorm (u x t) ≤ M) ↔ 5 ≤ n) := by
-  refine Proofs.corollary_1_3_sharp_of_main3 ?_ hCont hNS n hn
+  refine Proofs.corollary_1_3_sharp_of_main3 ?_ energy_continuation_proved hNS n hn
   intro k hk
   obtain ⟨_, _, hall⟩ := theorem_1_1_main3
   obtain ⟨lam, Lam, F, u₀, u, hF, hu₀, hper, hsol, _, hsm, hcont, _, hnd⟩ := hall k hk
@@ -258,5 +260,14 @@ theorem section_5_1_energy_uniqueness {m n : ℕ} {lam Lam : ℝ} {F : Mat m n �
     ∀ t ∈ Set.Icc (-1 : ℝ) 0,
       ∫ x in torusCell n, vecNormSq (u₁ x t - u₂ x t) = 0 :=
   energy_solution_unique hF h₁ h₂
+
+/-- **Section 5.2 (Forward energy continuation past $t = 0$)**:
+For any dimensions $m, n \ge 1$ and any smooth uniformly convex density $F$, every energy
+solution on $\mathbb{T}^n \times [-1, 0]$ extends to an energy solution on
+$\mathbb{T}^n \times [-1, 1]$ with the same initial trace at $t = -1$ (via unconditional
+forward existence on $[0, 1]$ from arbitrary $L^2(\mathbb{T}^n)$ data and smooth-ramp gluing
+across $t = 0$). -/
+theorem section_5_2_energy_continuation : EnergyContinuationHypothesis :=
+  energy_continuation_proved
 
 end GradientFlowBlowup5D

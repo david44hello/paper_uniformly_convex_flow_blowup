@@ -17,9 +17,9 @@ This module proves Corollary 1.3 of the paper (version 1):
 - **(ii)** Smooth-data energy solution on `[-1, 0]` smooth for `t < 0` and unbounded on
   `𝕋ⁿ × [-1, 0)` exists iff `n ≥ 5`.
 
-Forward directions (`n ≥ 3` and `n ≥ 5`) are unconditional (from Theorems 1.1 and 1.2,
+Existence implications (`n ≥ 3` and `n ≥ 5`) are unconditional (from Theorems 1.1 and 1.2,
 using continuity of the `t = 0` trace in Theorem 1.1 to rule out any differentiable `=ᵐ`
-representative). Converse directions (`n ≤ 2` and `n ≤ 4`) follow from the explicit typed
+representative). Nonexistence implications (`n ≤ 2` and `n ≤ 4`) follow from the explicit typed
 hypotheses `EnergyContinuationHypothesis` (Section 5.2) and `NecasSverakRegularity`
 (Nečas–Šverák 1991, Cor. to Thm 1, p. 9, parts (i) & (iii)), with `n = 1` proved explicitly
 from `n = 2` by adjoining an inactive spatial coordinate with quadratic energy.
@@ -441,7 +441,7 @@ private lemma trace_zero_ae_eq_of_continuous_rep {m n : ℕ} {F : Mat m n → �
   filter_upwards [hae_zero] with x hx
   exact sub_eq_zero.1 ((vecNormSq_eq_zero_iff _).1 hx)
 
-/-! ### Converse directions for `2 ≤ n ≤ 4` (boundedness) and `n = 2` (smooth trace) -/
+/-! ### Excluding blowup in `2 ≤ n ≤ 4` and loss of differentiability in `n = 2` -/
 
 private lemma bounded_of_dim_two_to_four {m n : ℕ} {lam Lam : ℝ} {F : Mat m n → ℝ}
     {u₀ : (Fin n → ℝ) → (Fin m → ℝ)} {u : (Fin n → ℝ) → ℝ → (Fin m → ℝ)}
@@ -1685,7 +1685,7 @@ private lemma diff_trace_of_dim_one {m : ℕ} {lam Lam : ℝ} {F : Mat m 1 → �
       · exact differentiableAt_const s
     exact (hv₂_diff ![y 0, s]).comp y hpath
 
-/-! ### Part (ii) forward direction (`n ≥ 5`) from Theorem 1.2 -/
+/-! ### Part (ii) existence (`n ≥ 5`) from Theorem 1.2 -/
 
 theorem exists_unbounded_solution_of_ge_five (n : ℕ) (hn : 5 ≤ n) :
     ∃ (m : ℕ) (lam Lam : ℝ) (F : Mat m n → ℝ)

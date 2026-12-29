@@ -12,11 +12,15 @@ public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 /-!
 # Registry Challenge Statements (Version 1)
 
-Self-contained definitions (identical to `GradientFlowBlowup5D.Defs`) and compared main theorem
-statements (Theorems 1.1 and 1.2) for version 1 of the paper (*Uniformly Convex Gradient Flows
-Can Lose Differentiability Only from 3D On and Become Unbounded Only from 5D On*).
+Self-contained definitions (identical to `GradientFlowBlowup5D.Defs`) and compared main
+statements (Theorems 1.1 and 1.2, and Corollary 1.3) for version 1 of the paper
+(*Uniformly Convex Gradient Flows Can Lose Differentiability Only from 3D On and Become
+Unbounded Only from 5D On*).
 
-Both compared theorems are unconditional (zero external hypotheses and zero custom axioms).
+Theorems 1.1 and 1.2 are unconditional (zero external hypotheses and zero custom axioms).
+Corollary 1.3 discharges Section 5.2 energy continuation unconditionally in Lean and takes
+only the cited literature theorem `NecasSverakRegularity` (Nečas–Šverák 1991, Corollary to
+Theorem 1, p. 9, parts (i) and (iii)) as an explicit hypothesis.
 -/
 
 @[expose] public section
@@ -80,7 +84,7 @@ noncomputable def distToSingSet {n : ℕ} (hn : 5 ≤ n) (x : Fin n → ℝ) : �
 
 /-! ## 3. Spatial derivatives, flux, uniform convexity, and energy solutions -/
 
-/-- Directional partial derivative $\partial_j f(x)$ in coordinate $j \in \operatorname{Fin} n$. -/
+/-- Coordinate derivative $\partial_j f(x)$ when $f$ is Fréchet differentiable at $x$, and zero otherwise. -/
 noncomputable def partialX {n : ℕ} (f : (Fin n → ℝ) → ℝ) (j : Fin n) (x : Fin n → ℝ) : ℝ :=
   fderiv ℝ f x (Pi.single j (1 : ℝ))
 
@@ -145,7 +149,78 @@ def IsEnergySolution (m n : ℕ) (F : Mat m n → ℝ)
       ∫ p in torusCell n ×ˢ Set.Ioo (-1 : ℝ) 0,
         frobInner (fluxOf F (Du p.1 p.2)) (spatialGradAt (fun x => φ (x, p.2)) p.1))
 
-/-! ## 4. Compared Main Statements (Theorems 1.1 and 1.2) -/
+/-- Energy solution of $u_t = \operatorname{div} DF(Du)$ on $\mathbb{T}^n \times [t_0, t_1]$
+in $C([t_0, t_1]; L^2(\mathbb{T}^n)) \cap L^2([t_0, t_1]; H^1(\mathbb{T}^n))$ with initial trace
+$u_0$ at $t = t_0$, satisfying the equation in distributions on $\mathbb{T}^n \times (t_0, t_1)$. -/
+def IsEnergySolutionOn (m n : ℕ) (F : Mat m n → ℝ) (t₀ t₁ : ℝ)
+    (u₀ : (Fin n → ℝ) → (Fin m → ℝ))
+    (u : (Fin n → ℝ) → ℝ → (Fin m → ℝ)) : Prop :=
+  ∃ Du : (Fin n → ℝ) → ℝ → Mat m n,
+    (∀ t ∈ Set.Icc t₀ t₁, IsPeriodic2Pi n (fun x => u x t)) ∧
+    (∀ t ∈ Set.Icc t₀ t₁, IsPeriodic2Pi n (fun x => Du x t)) ∧
+    (∀ t ∈ Set.Icc t₀ t₁,
+      AEStronglyMeasurable (fun x => u x t) (volume.restrict (torusCell n)) ∧
+      IntegrableOn (fun x => vecNormSq (u x t)) (torusCell n) volume) ∧
+    (∀ t ∈ Set.Icc t₀ t₁, ∀ ε : ℝ, 0 < ε →
+      ∃ δ : ℝ, 0 < δ ∧ ∀ s ∈ Set.Icc t₀ t₁, |s - t| < δ →
+        ∫ x in torusCell n, vecNormSq (u x s - u x t) < ε) ∧
+    AEStronglyMeasurable (fun p : (Fin n → ℝ) × ℝ => u p.1 p.2)
+      (volume.restrict (torusCell n ×ˢ Set.Ioo t₀ t₁)) ∧
+    IntegrableOn (fun p : (Fin n → ℝ) × ℝ => vecNormSq (u p.1 p.2))
+      (torusCell n ×ˢ Set.Ioo t₀ t₁) volume ∧
+    AEStronglyMeasurable (fun p : (Fin n → ℝ) × ℝ => Du p.1 p.2)
+      (volume.restrict (torusCell n ×ˢ Set.Ioo t₀ t₁)) ∧
+    IntegrableOn (fun p : (Fin n → ℝ) × ℝ => frobNormSq (Du p.1 p.2))
+      (torusCell n ×ˢ Set.Ioo t₀ t₁) volume ∧
+    (∀ᵐ t ∂(volume.restrict (Set.Ioo t₀ t₁)),
+      ∀ (ψ : (Fin n → ℝ) → ℝ), ContDiff ℝ ∞ ψ → IsPeriodic2Pi n ψ →
+        ∀ (a : Fin m) (j : Fin n),
+          ∫ x in torusCell n, Du x t a j * ψ x =
+            -(∫ x in torusCell n, u x t a * partialX ψ j x)) ∧
+    ((fun x => u x t₀) =ᵐ[volume.restrict (torusCell n)] u₀) ∧
+    (∀ (φ : (Fin n → ℝ) × ℝ → (Fin m → ℝ)),
+      ContDiff ℝ ∞ φ →
+      (∀ t : ℝ, IsPeriodic2Pi n (fun x => φ (x, t))) →
+      (∃ a b : ℝ, t₀ < a ∧ a ≤ b ∧ b < t₁ ∧ ∀ x t, t ∉ Set.Icc a b → φ (x, t) = 0) →
+      ∫ p in torusCell n ×ˢ Set.Ioo t₀ t₁,
+        vecInner (u p.1 p.2) (deriv (fun s => φ (p.1, s)) p.2) =
+      ∫ p in torusCell n ×ˢ Set.Ioo t₀ t₁,
+        frobInner (fluxOf F (Du p.1 p.2)) (spatialGradAt (fun x => φ (x, p.2)) p.1))
+
+/-- Interior regularity of weak/energy solutions of uniformly convex parabolic systems
+(Nečas–Šverák 1991, Corollary to Theorem 1, p. 9, parts (i) and (iii)):
+- Part (i) ($2 \le n \le 4$): every energy solution on $\mathbb{T}^n \times [-1, 1]$ has a
+  $(2\pi\mathbb{Z})^n$-periodic continuous representative on $\mathbb{R}^n \times (-1, 1)$
+  (only continuity is requested here).
+- Part (iii) ($n = 2$): every energy solution on $\mathbb{T}^2 \times [-1, 1]$ has a
+  $(2\pi\mathbb{Z})^2$-periodic smooth ($C^\infty$) representative on $\mathbb{R}^2 \times (-1, 1)$. -/
+def NecasSverakRegularity : Prop :=
+  (∀ (m n : ℕ) (lam Lam : ℝ) (F : Mat m n → ℝ)
+      (u₀ : (Fin n → ℝ) → (Fin m → ℝ)) (u : (Fin n → ℝ) → ℝ → (Fin m → ℝ)),
+      1 ≤ m → 2 ≤ n → n ≤ 4 →
+      IsUniformlyConvexDensity m n F lam Lam →
+      IsEnergySolutionOn m n F (-1) 1 u₀ u →
+      ∃ v : (Fin n → ℝ) → ℝ → (Fin m → ℝ),
+        ContinuousOn (fun p : (Fin n → ℝ) × ℝ => v p.1 p.2)
+          (Set.univ ×ˢ Set.Ioo (-1 : ℝ) 1) ∧
+        (∀ t ∈ Set.Ioo (-1 : ℝ) 1, IsPeriodic2Pi n (fun x => v x t)) ∧
+        ((fun p : (Fin n → ℝ) × ℝ => v p.1 p.2)
+          =ᵐ[volume.restrict (torusCell n ×ˢ Set.Ioo (-1 : ℝ) 1)]
+          (fun p : (Fin n → ℝ) × ℝ => u p.1 p.2))) ∧
+  (∀ (m : ℕ) (lam Lam : ℝ) (F : Mat m 2 → ℝ)
+      (u₀ : (Fin 2 → ℝ) → (Fin m → ℝ)) (u : (Fin 2 → ℝ) → ℝ → (Fin m → ℝ)),
+      1 ≤ m →
+      IsUniformlyConvexDensity m 2 F lam Lam →
+      IsEnergySolutionOn m 2 F (-1) 1 u₀ u →
+      ∃ v : (Fin 2 → ℝ) → ℝ → (Fin m → ℝ),
+        ContDiffOn ℝ ∞ (fun p : (Fin 2 → ℝ) × ℝ => v p.1 p.2)
+          (Set.univ ×ˢ Set.Ioo (-1 : ℝ) 1) ∧
+        (∀ t ∈ Set.Ioo (-1 : ℝ) 1, IsPeriodic2Pi 2 (fun x => v x t)) ∧
+        ((fun p : (Fin 2 → ℝ) × ℝ => v p.1 p.2)
+          =ᵐ[volume.restrict (torusCell 2 ×ˢ Set.Ioo (-1 : ℝ) 1)]
+          (fun p : (Fin 2 → ℝ) × ℝ => u p.1 p.2)))
+
+/-! ## 4. Compared Main Statements (Theorems 1.1 and 1.2, Corollary 1.3) -/
 
 /-- **Theorem 1.1** (`\label{main3}`, Loss of differentiability from dimension three on —
 unconditional, zero external hypotheses). -/
@@ -196,6 +271,39 @@ theorem theorem_1_2_main5 (n : ℕ) (hn : 5 ≤ n) :
         ∀ x : Fin n → ℝ, 0 < distToSingSet hn x → distToSingSet hn x < r₀ →
           c₂ * (distToSingSet hn x) ^ (-(1 : ℝ) / 100) ≤ vecNorm (u x 0) ∧
           vecNorm (u x 0) ≤ C₂ * (distToSingSet hn x) ^ (-(1 : ℝ) / 100)) := by
+  sorry
+
+/-- **Corollary 1.3** (`\label{sharp}`). The proof supplies Section 5.2 forward
+energy continuation internally. It uses only the cited interior regularity
+premise `NecasSverakRegularity` from Nečas–Šverák 1991, Corollary to Theorem 1, p. 9, parts (i)
+and (iii) for nonexistence. Both existence implications are unconditional. -/
+theorem corollary_1_3_sharp
+    (hNS : NecasSverakRegularity)
+    (n : ℕ) (hn : 1 ≤ n) :
+    ((∃ (m : ℕ) (lam Lam : ℝ) (F : Mat m n → ℝ)
+        (u₀ : (Fin n → ℝ) → (Fin m → ℝ))
+        (u : (Fin n → ℝ) → ℝ → (Fin m → ℝ)),
+        1 ≤ m ∧
+        IsUniformlyConvexDensity m n F lam Lam ∧
+        ContDiff ℝ ∞ u₀ ∧
+        IsPeriodic2Pi n u₀ ∧
+        IsEnergySolution m n F u₀ u ∧
+        ContDiffOn ℝ ∞ (fun p : (Fin n → ℝ) × ℝ => u p.1 p.2)
+          (Set.univ ×ˢ Set.Ico (-1 : ℝ) 0) ∧
+        ¬ ∃ v : (Fin n → ℝ) → (Fin m → ℝ),
+          IsPeriodic2Pi n v ∧ Differentiable ℝ v ∧
+          (v =ᵐ[volume.restrict (torusCell n)] fun x => u x 0)) ↔ 3 ≤ n) ∧
+    ((∃ (m : ℕ) (lam Lam : ℝ) (F : Mat m n → ℝ)
+        (u₀ : (Fin n → ℝ) → (Fin m → ℝ))
+        (u : (Fin n → ℝ) → ℝ → (Fin m → ℝ)),
+        1 ≤ m ∧
+        IsUniformlyConvexDensity m n F lam Lam ∧
+        ContDiff ℝ ∞ u₀ ∧
+        IsPeriodic2Pi n u₀ ∧
+        IsEnergySolution m n F u₀ u ∧
+        ContDiffOn ℝ ∞ (fun p : (Fin n → ℝ) × ℝ => u p.1 p.2)
+          (Set.univ ×ˢ Set.Ico (-1 : ℝ) 0) ∧
+        ¬ ∃ M : ℝ, ∀ x : Fin n → ℝ, ∀ t ∈ Set.Ico (-1 : ℝ) 0, vecNorm (u x t) ≤ M) ↔ 5 ≤ n) := by
   sorry
 
 end GradientFlowBlowup5D

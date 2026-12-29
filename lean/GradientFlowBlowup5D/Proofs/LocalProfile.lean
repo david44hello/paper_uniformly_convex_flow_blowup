@@ -25,7 +25,7 @@ matrix $C$ and flux inner-product matrix $B$, verifying:
 - tangential cutoff correction identity (Section 2),
 - cross contraction $G(se) : P(bh) = M_1 + (z^2 - 1) N_1 + z(M_2 + (z^2 - 1) N_2)$,
 - componentwise even/odd parity of $U$ under $x \mapsto -x$,
-- exact pointwise, $L^2$, time-blowup, and terminal-trace bounds.
+- local pointwise bounds for the later $L^2$ estimates, a blowup lower bound and the exact terminal norm away from zero.
 -/
 
 @[expose] public section

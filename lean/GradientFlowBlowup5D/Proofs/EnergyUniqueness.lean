@@ -1823,4 +1823,31 @@ theorem energy_solution_unique {m n : ℕ} {F : Mat m n → ℝ} {lam Lam : ℝ}
     integral_nonneg fun x => vecNormSq_nonneg_aux _
   linarith only [henergy, hpos, hnonneg]
 
+/-- Public Parseval identity on `torusCell n` in terms of `cos(k·x)` and `sin(k·x)` modes. -/
+theorem torusCell_parseval (n : ℕ) :
+    ∃ V : ℝ, 0 < V ∧
+      ∀ f g : (Fin n → ℝ) → ℝ,
+        MemLp f 2 (volume.restrict (torusCell n)) →
+        MemLp g 2 (volume.restrict (torusCell n)) →
+        HasSum (fun k : Fin n → ℤ =>
+          (∫ x in torusCell n, f x * Real.cos (∑ i : Fin n, (k i : ℝ) * x i)) *
+          (∫ x in torusCell n, g x * Real.cos (∑ i : Fin n, (k i : ℝ) * x i)) +
+          (∫ x in torusCell n, f x * Real.sin (∑ i : Fin n, (k i : ℝ) * x i)) *
+          (∫ x in torusCell n, g x * Real.sin (∑ i : Fin n, (k i : ℝ) * x i)))
+          (V * ∫ x in torusCell n, f x * g x) := by
+  obtain ⟨V, hV, hp⟩ := cell_parseval n
+  refine ⟨V, hV, fun f g hf hg => ?_⟩
+  have h := hp f g hf hg
+  have heq : (fun k : Fin n → ℤ => modePair k f g) =
+      (fun k : Fin n → ℤ =>
+        (∫ x in torusCell n, f x * Real.cos (∑ i : Fin n, (k i : ℝ) * x i)) *
+        (∫ x in torusCell n, g x * Real.cos (∑ i : Fin n, (k i : ℝ) * x i)) +
+        (∫ x in torusCell n, f x * Real.sin (∑ i : Fin n, (k i : ℝ) * x i)) *
+        (∫ x in torusCell n, g x * Real.sin (∑ i : Fin n, (k i : ℝ) * x i))) := by
+    funext k
+    unfold modePair coefficient cosine sine cellMeasure
+    simp only [phase_apply, mul_comm]
+  rw [← heq]
+  exact h
+
 end GradientFlowBlowup5D

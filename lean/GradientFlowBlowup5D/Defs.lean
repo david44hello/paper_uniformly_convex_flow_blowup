@@ -80,7 +80,7 @@ noncomputable def distToSingSet {n : ℕ} (hn : 5 ≤ n) (x : Fin n → ℝ) : �
 
 /-! ## 3. Spatial derivatives, flux, uniform convexity, and energy solutions -/
 
-/-- Directional partial derivative $\partial_j f(x)$ in coordinate $j \in \operatorname{Fin} n$. -/
+/-- Coordinate derivative $\partial_j f(x)$ when $f$ is Fréchet differentiable at $x$, and zero otherwise. -/
 noncomputable def partialX {n : ℕ} (f : (Fin n → ℝ) → ℝ) (j : Fin n) (x : Fin n → ℝ) : ℝ :=
   fderiv ℝ f x (Pi.single j (1 : ℝ))
 

@@ -3,7 +3,8 @@
   "solution_module": "RegistrySolution",
   "theorem_names": [
     "GradientFlowBlowup5D.theorem_1_1_main3",
-    "GradientFlowBlowup5D.theorem_1_2_main5"
+    "GradientFlowBlowup5D.theorem_1_2_main5",
+    "GradientFlowBlowup5D.corollary_1_3_sharp"
   ],
   "definition_names": [],
   "permitted_axioms": [

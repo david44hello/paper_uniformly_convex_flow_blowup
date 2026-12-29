@@ -87,7 +87,7 @@ def IsPeriodic {n : ℕ} {α : Type*} (f : Vec n → α) : Prop :=
 def torusCube (n : ℕ) : Set (Vec n) :=
   Set.pi Set.univ (fun _ => Set.Ioo (-Real.pi) Real.pi)
 
-/-- Spatial partial derivative `∂ⱼ f(x)` on `ℝⁿ`. -/
+/-- Coordinate derivative `∂ⱼ f(x)` when `f` is Fréchet differentiable at `x`, and zero otherwise. -/
 noncomputable def pderiv {n : ℕ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (j : Fin n) (f : Vec n → E) (x : Vec n) : E :=
   fderiv ℝ f x (Pi.single j (1 : ℝ))
@@ -172,8 +172,8 @@ def fParam (v : Vec 3) : ℝ :=
   let y := vecNormSq v
   y / 2 - (111 : ℝ) / 200 * y ^ 2 + (7 : ℝ) / 20 * y ^ 3 - (3789 : ℝ) / 40000 * y ^ 4
 
-/-- The five orthonormal harmonic quadratic polynomials representing `r² Y(e) = √(3/2)(x ⊗ x - |x|²I/3)`
-under the standard orthonormal basis of `Sym₀(3)` (`dim = 5`). -/
+/-- The five harmonic quadratic coordinates of `r² Y(e) = √(3/2)(x ⊗ x - |x|²I/3)`
+in the standard orthonormal basis of `Sym₀(3)` (`dim = 5`). -/
 noncomputable def Q0Vec (x : Vec 3) : Vec 5
   | ⟨0, _⟩ => (Real.sqrt 3 / 2) * (x 0 ^ 2 - x 1 ^ 2)
   | ⟨1, _⟩ => (1 / 2 : ℝ) * (x 0 ^ 2 + x 1 ^ 2 - 2 * x 2 ^ 2)
