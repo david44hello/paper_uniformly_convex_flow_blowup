@@ -1,0 +1,173 @@
+version: v0.4
+project:
+  name: >-
+    Loss of differentiability from 3D and finite-time blowup from 5D for uniformly convex gradient flows
+  description: >-
+    Three compared statements formalize Theorems 1.1 and 1.2 and Corollary 1.3 of the source paper
+    (version 1) for autonomous uniformly convex L^2 gradient flows u_t = div DF(Du) on the flat
+    torus T^n = (R / 2 pi Z)^n with smooth globally uniformly convex density F (0 < lam I <= D^2 F <= Lam I).
+    All proofs use only Lean's three standard axioms, with zero custom axioms, including exact
+    rational Bernstein proofs of the two polynomial support certificates (Lemmas 3.1 and 4.1)
+    inside Lean's kernel and an unconditional proof of Section 5.2 forward energy continuation
+    (GradientFlowBlowup5D.section_5_2_energy_continuation).
+    Theorem 1.1 (GradientFlowBlowup5D.theorem_1_1_main3, unconditional) constructs a
+    dimension-independent spatial Lipschitz constant L >= 0 and, for n = 3 and every n > 3 with
+    m = 22 components, a density F, smooth periodic initial data u_0 at t = -1, and a unique
+    energy solution u on [-1, 0] that is smooth up to both end times away from
+    ({0} x T^{n-3}) x {0}, continuous everywhere, uniformly spatially Lipschitz with bound L, and
+    whose trace u(., 0) fails to be differentiable at every point of {0} x T^{n-3}.
+    Theorem 1.2 (GradientFlowBlowup5D.theorem_1_2_main5, unconditional) constructs, for n = 5 and
+    every n > 5 with m = 73 components, a density F, smooth periodic initial data u_0 at t = -1,
+    and a unique energy solution u on [-1, 0] that is smooth up to both end times away from
+    ({0} x T^{n-5}) x {0}, with two-sided blowup bounds
+    c_1 (-t)^{-1/200} <= norm(u(., t))_infty <= C_1 (-t)^{-1/200} for t < 0 close to 0 and
+    c_2 d^{-1/100} <= norm(u(x, 0)) <= C_2 d^{-1/100} for positive d = dist(x, {0} x T^{n-5})
+    close to 0 (with positive constants that may depend on n).
+    Corollary 1.3 (GradientFlowBlowup5D.corollary_1_3_sharp) establishes both sharp dimension
+    thresholds (n >= 3 for loss of differentiability and n >= 5 for unboundedness) for every
+    n >= 1: the existence directions follow unconditionally from Theorems 1.1 and 1.2, Section 5.2
+    forward energy continuation is discharged unconditionally in Lean, and the nonexistence
+    directions (including the explicit n = 1 to n = 2 reduction) take only the cited interior
+    regularity theorem NecasSverakRegularity (Necas and Sverak 1991, Corollary to Theorem 1,
+    p. 9, parts (i) and (iii)) as an explicit hypothesis.
+    The library also proves unconditionally Lemma 2.2 in n = 3 (on T^3 x [-1, 0]) and in n = 5
+    (for smooth periodic zero-mean data defined for all real times on T^5 x R), Lemma 3.1,
+    Lemma 4.1, general-(m, n) energy uniqueness (Section 5.1), and forward energy continuation
+    past t = 0 (Section 5.2).
+  authors: [Dave Goel]
+  license: CC-BY-NC-SA-4.0
+  responsible_maintainers: [Dave Goel]
+classification:
+  arxiv: [math.AP]
+  msc2020: ["35K40", "35B44", "35B65", "49N60"]
+sources:
+- title: >-
+    Uniformly Convex Gradient Flows Can Lose Differentiability Only from 3D On and Become Unbounded Only from 5D On
+  authors: [Dave Goel]
+  id: 10.5281/zenodo.25737078
+  type: paper
+  location: https://doi.org/10.5281/zenodo.25737078
+  relationship: formalizes
+  note: >-
+    Preprint, December 29, 2026 (03:35 UTC). 10.5281/zenodo.25737078 is the concept DOI for all
+    versions (version 1: doi:10.5281/zenodo.25737079; MathPreprints: https://mathpreprints.org/TTBHC.CHSHD).
+    Theorem numbers follow version 1.
+- title: On regularity of solutions of nonlinear parabolic systems
+  authors: [Jindřich Nečas, Vladimír Šverák]
+  type: paper
+  id: https://www.numdam.org/item/ASNSP_1991_4_18_1_1_0/
+  location: https://www.numdam.org/item/ASNSP_1991_4_18_1_1_0/
+  relationship: other
+  note: >-
+    Corollary to Theorem 1, p. 9, (i) and (iii), Ann. Scuola Norm. Sup. Pisa (4) 18 (1991), 1–11.
+    GradientFlowBlowup5D.corollary_1_3_sharp assumes GradientFlowBlowup5D.NecasSverakRegularity
+    for the converse implications. For the smooth flux DF the Hessian bounds give (2) on p. 2.
+    Apply the interior result locally to the periodic lift. Continuous representatives agree
+    on overlaps and under period shifts. Only continuity in dimensions two through four
+    and smoothness in dimension two are used. The cited result is not proved here.
+prover:
+  name: Lean
+  version: v4.37.1
+dependencies:
+- name: mathlib
+  version: v4.37.1
+artifacts:
+  lean_root: .
+  lean_toolchain: lean-toolchain
+  lakefile: lakefile.toml
+  lake_manifest: lake-manifest.json
+  challenge_module: RegistryChallenge
+  solution_module: RegistrySolution
+  comparator_config: comparator.json
+  verification_script: scripts/check.sh
+  readme: README.md
+  reading_guide: WHAT_TO_READ.md
+  claim_map: CLAIM_MAP.tsv
+  axiom_probe: PrintAxioms.lean
+summary:
+  title: >-
+    Loss of differentiability from 3D and finite-time blowup from 5D for uniformly convex gradient flows
+  abstract: >-
+    A Lean 4 formalization of Theorems 1.1 and 1.2 (unconditional) and Corollary 1.3 (with
+    Section 5.2 energy continuation proved unconditionally in Lean and only the cited regularity
+    theorem of Necas and Sverak 1991 as an explicit hypothesis) for autonomous uniformly convex
+    L^2 gradient flows u_t = div DF(Du) on the flat torus T^n = (R / 2 pi Z)^n with smooth
+    density F satisfying uniform global Hessian bounds 0 < lam I <= D^2 F <= Lam I. For n >= 3
+    and m = 22 components, Theorem 1.1 constructs smooth periodic initial data at t = -1 whose
+    unique energy solution on [-1, 0] is smooth off ({0} x T^{n-3}) x {0} up to both ends,
+    globally continuous, uniformly spatially Lipschitz with a dimension-independent bound L, and
+    whose trace at t = 0 is not differentiable at any point of {0} x T^{n-3}. For n >= 5 and
+    m = 73 components, Theorem 1.2 constructs smooth periodic initial data at t = -1 whose unique
+    energy solution on [-1, 0] is smooth off ({0} x T^{n-5}) x {0} up to both ends, satisfies
+    c_1 (-t)^{-1/200} <= norm(u(., t))_infty <= C_1 (-t)^{-1/200} for all t < 0 close to 0, and
+    satisfies c_2 d^{-1/100} <= norm(u(x, 0)) <= C_2 d^{-1/100} whenever
+    d = dist(x, {0} x T^{n-5}) is positive and small, with positive constants that may depend on
+    n. Corollary 1.3 combines Theorems 1.1 and 1.2, unconditional Section 5.2 forward energy
+    continuation, and NecasSverakRegularity to establish both sharp dimension thresholds n >= 3
+    and n >= 5 for every n >= 1. Both rational Bernstein support certificates (Lemmas 3.1 and 4.1)
+    are proved inside Lean's kernel.
+status:
+  completeness: partial
+  scope: >-
+    The three compared statements (GradientFlowBlowup5D.theorem_1_1_main3,
+    GradientFlowBlowup5D.theorem_1_2_main5, and GradientFlowBlowup5D.corollary_1_3_sharp)
+    formalize Theorems 1.1 and 1.2 unconditionally (including every n > 3 and every n > 5,
+    energy solution existence and L^2 uniqueness at every time, one-sided smoothness off the
+    singular set, Lipschitz bound, non-differentiability, and two-sided blowup bounds in time
+    and space, up to positive constants) and Corollary 1.3 for every n >= 1 with Section 5.2
+    forward energy continuation proved unconditionally in Lean and only the cited literature
+    theorem NecasSverakRegularity (Necas and Sverak 1991, Corollary to Theorem 1, p. 9, parts (i)
+    and (iii)) as an explicit hypothesis. Supporting results (Lemma 2.2 in n = 3 on T^3 x [-1, 0]
+    and in n = 5 for smooth periodic zero-mean data defined for all real times on T^5 x R,
+    Lemma 3.1, Lemma 4.1, Section 5.1 energy uniqueness, and Section 5.2 forward energy
+    continuation extending energy solutions from [-1, 0] to [-1, 1] via forward existence on
+    [0, 1] from arbitrary L^2(T^n) data and gluing across t = 0) are proved unconditionally in
+    the library and not listed separately in comparator.json.
+    RegistryChallenge.lean holds statements only, with sorry in place of the proofs; all proofs
+    in the library have zero sorry.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+  - method: agent
+    models: [Gemini, ChatGPT]
+    tool_setup: "Gemini and ChatGPT wrote the Lean files."
+fidelity:
+  divergences: >-
+    (1) Functions on T^n = (R / 2 pi Z)^n are represented as (2 pi Z)^n-periodic functions on
+    R^n, integrated over the fundamental cell torusCell n = (-pi, pi]^n of volume (2 pi)^n.
+    (2) One-sided smoothness up to both end times away from the singular set is stated via
+    Mathlib's ContDiffOn on the closed-time punctured cylinder { (x, t) | t in [-1, 0] and not
+    (x on singular set and t = 0) }.
+    (3) Theorem 1.2 states the L^infty blowup rate simultaneously via pointwise lower/upper
+    witnesses and via iSup over R^n.
+    (4) Theorem 1.1 keeps m = 22 explicit and Theorem 1.2 keeps m = 73 explicit, without asserting
+    minimality of the component count, matching the paper.
+    (5) Variants of the localization construction of Proposition 2.1 are proved for the two
+    specific profiles of the paper (n = 3, m = 22 with a squared-radius cutoff and the classical
+    equation on (-1, 0), and n = 5, m = 73 with a particular cutoff), not for a general local
+    profile; Lemma 2.2 is proved for n = 3 and n = 5 only.
+    (6) Corollary 1.3 takes the cited interior regularity theorem of Necas and Sverak (1991,
+    Corollary to Theorem 1, p. 9, parts (i) and (iii)) as the explicit typed hypothesis
+    NecasSverakRegularity; Section 5.2 forward energy continuation is proved unconditionally in
+    Lean (extending any energy solution on [-1, 0] to [-1, 1] matching data at -1, via forward
+    existence on [0, 1] from arbitrary L^2(T^n) data and gluing across t = 0).
+review:
+  status: machine-checked
+  reviewers: []
+alignment:
+  namespace: GradientFlowBlowup5D
+  statements:
+  - source: "Theorem 1.1 (version 1): loss of differentiability from dimension three on (n = 3 and all n > 3, m = 22, uniform spatial Lipschitz bound L, unique energy solution, smooth off ({0} x T^{n-3}) x {0}, continuous everywhere, trace at t = 0 not differentiable on {0} x T^{n-3})."
+    lean: GradientFlowBlowup5D.theorem_1_1_main3
+    module: RegistryChallenge
+    status: proved
+  - source: "Theorem 1.2 (version 1): finite-time L^infty blowup from dimension five on (n = 5 and all n > 5, m = 73, unique energy solution, smooth off ({0} x T^{n-5}) x {0}, L^infty rate (-t)^{-1/200} as t -> 0^-, terminal trace rate dist(x, {0} x T^{n-5})^{-1/100} uniformly along {0} x T^{n-5})."
+    lean: GradientFlowBlowup5D.theorem_1_2_main5
+    module: RegistryChallenge
+    status: proved
+  - source: "Corollary 1.3 (version 1): sharp dimension thresholds for every n >= 1 (loss of differentiability iff n >= 3; unboundedness iff n >= 5), with Section 5.2 forward energy continuation proved unconditionally in Lean and only the cited regularity theorem NecasSverakRegularity (Necas and Sverak 1991, Cor. to Thm. 1, p. 9, (i) and (iii)) as an explicit hypothesis."
+    lean: GradientFlowBlowup5D.corollary_1_3_sharp
+    module: RegistryChallenge
+    status: proved

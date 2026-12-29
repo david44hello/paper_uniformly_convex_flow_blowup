@@ -1,0 +1,8 @@
+.lake/
+*.olean
+*.ilean
+*.trace
+*.hash
+*.c
+*.o
+*.setup.json
