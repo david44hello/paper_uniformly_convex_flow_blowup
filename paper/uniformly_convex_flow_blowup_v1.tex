@@ -1,0 +1,578 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype,booktabs,enumitem}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{xcolor,eso-pic}
+\definecolor{slatenavy}{HTML}{4A607A}
+\AddToShipoutPictureBG{\AtPageLowerLeft{\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{11mm}){\color{slatenavy}\rule{1.3mm}{1.3mm}}\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{\dimexpr\paperheight-12.3mm\relax}){\color{slatenavy}\rule{1.3mm}{1.3mm}}}}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+\emergencystretch=1.5em
+\raggedbottom
+\hypersetup{
+  pdftitle={Uniformly Convex Gradient Flows Can Lose Differentiability Only from 3D On and Become Unbounded Only from 5D On},
+  pdfauthor={Dave Goel}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\makeatletter\renewcommand{\paragraph}{\@startsection{paragraph}{4}{0pt}{0.6\baselineskip}{-0.6em}{\normalfont\itshape}}\makeatother
+
+\newcommand{\R}{\mathbb R}
+\newcommand{\T}{\mathbb T}
+\newcommand{\Div}{\operatorname{div}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\dd}{\mathrm d}
+
+\title[Singularities of uniformly convex gradient flows]{Uniformly Convex Gradient Flows Can Lose Differentiability Only from 3D On and Become Unbounded Only from 5D On}
+\author{Dave Goel}
+\subjclass[2020]{Primary 35K40; Secondary 35B44, 35B65, 49N60}
+\keywords{gradient flows, uniformly convex integrals, parabolic systems, finite-time blowup, singularity formation, regularity, self-similar solutions}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize $\vphantom{1}$\href{https://doi.org/10.5281/zenodo.25737079}{December 29, 2026, 03:35 UTC}\footnotemark[1] \textperiodcentered{} \href{https://mathpreprints.org/TTBHC.CHSHD}{mathpreprints.org/TTBHC.CHSHD}
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+Consider the $L^2$ gradient flow of an integral $\int F(Du)$, where $F$ is a smooth uniformly convex function of the gradient alone, with bounded Hessian, and $u$ is vector-valued. We determine the space dimensions in which such a flow can develop a singularity from smooth periodic data, when the number of components is not restricted. Dimension three is the first in which the solution can lose differentiability, and dimension five is the first in which it can become unbounded. On the three-torus we construct a solution that keeps a uniform spatial Lipschitz bound up to its first singular time, when its spatial trace fails to be differentiable at one point. On the five-torus we construct a solution that becomes unbounded in finite time, and its trace at the blowup time has size comparable to $|x|^{-1/100}$ near one point. Both are the unique energy solutions for their data. In lower dimensions a theorem of Ne\v{c}as and \v{S}ver\'ak excludes these singularities. Each example starts from an explicit backward self-similar profile whose flux we realize by a uniformly convex function. We then remove the boundary by adjoining finitely many smooth solutions of the heat equation. The proof is computer-assisted: the convexity of the two densities rests on finitely many inequalities between rational numbers, checked in exact arithmetic and specified in full in the paper.\footnotemark[2]
+\end{abstract}
+\footnotetext[1]{\raggedright Public chronology (UTC; \href{https://mathpreprints.org/TTBHC.CHSHD}{mathpreprints.org/TTBHC.CHSHD} and \href{https://github.com/david44hello/paper_uniformly_convex_flow_blowup/tree/main/timestamps}{timestamp proofs}):
+\begin{itemize}[leftmargin=1.05em,topsep=0.5pt,itemsep=0.2pt,parsep=0pt]\raggedright
+\item \textbf{2026-12-29, 03:35 UTC} --- v1: \href{https://doi.org/10.5281/zenodo.25737079}{doi:10.5281/zenodo.25737079} (latest \href{https://doi.org/10.5281/zenodo.25737078}{25737078}) \textperiodcentered{} \href{https://github.com/david44hello/paper_uniformly_convex_flow_blowup/tree/v1}{GitHub v1}
+\end{itemize}}
+\footnotetext[2]{\raggedright \mathchardef\UrlBigBreakPenalty=10000 \renewcommand{\UrlFont}{\ttfamily\scriptsize}Lean source link (when available): \url{https://github.com/david44hello/paper_uniformly_convex_flow_blowup/tree/main/lean}}
+\setcounter{footnote}{2}
+
+\section{Introduction}
+
+Let $\T^n=(\R/2\pi\mathbb Z)^n$. We study maps $u$ from $\T^n$ to $\R^m$ that move by the $L^2$ gradient flow of the integral of $F(Du)$,
+\begin{equation}\label{flow}
+ u_t=\Div DF(Du),\qquad F\in C^\infty(\R^{m\times n}),\qquad
+ 0<\lambda I\le D^2F\le\Lambda I .
+\end{equation}
+We call $F$ the density. The two constants $\lambda,\Lambda$ are uniform over all matrices. Gradients are spatial, with one row for each component, and the divergence acts on rows. Matrices carry the Frobenius inner product, written with a colon. There is no forcing and no boundary, and $F$ depends on the gradient alone. Can such a flow start from smooth data and become singular in finite time?
+
+An \emph{energy solution} of \eqref{flow} on a closed time interval $J$ is a map in $C(J;L^2)\cap L^2(J;H^1)$ that satisfies the equation in distributions in the interior of $J$. By \eqref{flow} its time derivative lies in $L^2(J;H^{-1})$. Initial data are attained in $L^2$, and the \emph{trace} of $u$ at a time in $J$ is its value in $L^2$ at that time. Smoothness up to an end time is meant in the one-sided sense: all derivatives extend continuously to that time. Near the origin of $\T^n$ we write $|x|$ for the distance to the origin. We write $f\asymp g$ when $f/g$ lies between two positive finite constants.
+
+\begin{theorem}[Loss of differentiability from dimension three on]\label{main3}
+For $n=3$ and $m=22$ there are a density $F$ as in \eqref{flow} and smooth periodic data at $t=-1$ whose unique energy solution $u$ on $[-1,0]$ has the following properties. It is smooth away from the point $(x,t)=(0,0)$, up to both end times. It is continuous everywhere and uniformly Lipschitz in space. The trace $u(\cdot,0)$ is not differentiable at the origin.
+
+For each $n>3$ there is an example with $m=22$ that is smooth off $(\{0\}\times\T^{n-3})\times\{0\}$, up to both end times, has the same Lipschitz bound, and whose trace at time zero fails to be differentiable at every point of $\{0\}\times\T^{n-3}$.
+\end{theorem}
+
+\begin{theorem}[Blowup from dimension five on]\label{main5}
+For $n=5$ and $m=73$ there are a density $F$ as in \eqref{flow} and smooth periodic data at $t=-1$ whose unique energy solution $u$ on $[-1,0]$ is smooth away from $(x,t)=(0,0)$, up to both end times, and satisfies
+\[
+ \|u(\cdot,t)\|_{L^\infty}\asymp (-t)^{-1/200}\quad(t\uparrow0),\qquad
+ |u(x,0)|\asymp |x|^{-1/100}\quad(x\to0).
+\]
+
+For each $n>5$ there is an example with $m=73$ that is smooth off $(\{0\}\times\T^{n-5})\times\{0\}$, up to both end times, has the same rate in time, and has the same spatial rate in the distance to $\{0\}\times\T^{n-5}$, uniformly along that torus.
+\end{theorem}
+
+In both theorems $u(\cdot,0)$ denotes the smooth representative of the trace away from the singular set. Both dimensions are optimal.
+
+\begin{corollary}[The two dimension thresholds]\label{sharp}
+Let $n\ge1$.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+\item There are some $m$, some $F$ as in \eqref{flow} and smooth periodic data at $t=-1$ whose energy solution on $[-1,0]$ is smooth for $t<0$ and has a trace at $t=0$ without a differentiable representative, if and only if $n\ge3$.
+\item There are some $m$, some $F$ as in \eqref{flow} and smooth periodic data at $t=-1$ whose energy solution on $[-1,0]$ is smooth for $t<0$ and unbounded on $\T^n\times[-1,0)$, if and only if $n\ge5$.
+\end{enumerate}
+\end{corollary}
+
+The time interval is no restriction, since a constant factor in $F$ rescales time.
+
+\begin{table}[ht]
+\centering
+\caption{What can happen in finite time to the flow \eqref{flow} from smooth periodic data, when the number of components is not restricted.}\label{tab}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Space dimension & Differentiability & Boundedness\\
+\midrule
+$n=1,2$ & always kept \cite{NS} & always kept \cite{NS}\\
+$n=3,4$ & can be lost (Theorem~\ref{main3}) & always kept \cite{NS}\\
+$n\ge5$ & can be lost (Theorem~\ref{main3}) & can be lost (Theorem~\ref{main5})\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The positive part of the table is due to Ne\v{c}as and \v{S}ver\'ak. By the corollary to Theorem~1 in \cite[p.~9]{NS}, weak solutions of \eqref{flow} are locally H\"older continuous when $n\le4$ and smooth when $n\le2$, for every finite number of components. (The case $n=1$ follows by adding an inactive variable.) We do not claim that the numbers $22$ and $73$ of components are optimal.
+
+\subsection*{Earlier work}
+For local weak solutions on domains, both dimension bounds were already known to be sharp, because a singular minimizer of the integral of $F(Du)$ is a stationary solution of the flow. On the torus this gives nothing, since stationary periodic solutions of \eqref{flow} are constant. Singular minimizers go back to Ne\v{c}as (see \cite[Sec.~1]{DKM}), and the trace-free quadratic cone that we use in dimension three to Hao, Leonardi and Ne\v{c}as \cite{HLN} and to \v{S}ver\'ak and Yan \cite{SY}. Unbounded minimizers in dimension five are due to \v{S}ver\'ak and Yan \cite{SY2}, see also Mingione \cite[Sec.~3.4]{Mi}. Their example uses a quadratic harmonic, homogeneous gradients and the smoothing of a homogeneous density, and it is a precedent for our construction in dimension five. Mooney and Savin \cite{MS} found a singular minimizer for maps from $\R^3$ to $\R^2$, and De Filippis, Kristensen and Mingione \cite{DKM} found minimizers with large singular sets. Viewed as flows, all of these are singular from the start, and they are held by their boundary values. Here the data are smooth, there is no boundary, and the singularity forms in finite time.
+
+For equations that are not of the form \eqref{flow}, finite-time singularities from smooth data were known. Star\'a, John and Mal\'y \cite{SJM} and Star\'a and John \cite{SJ} constructed them for systems in dimension three and higher, and Mooney \cite[Theorems 1.1 and 1.5]{M} in the plane. In Mooney's examples the coefficients depend on space and time, or on the solution itself. In \eqref{flow} all dependence is through the gradient, and one uniformly convex potential generates the flow. Guo, Kim and Yan \cite[Corollary 2.3]{GKY} obtained nonuniqueness for strongly polyconvex densities. Uniform convexity gives uniqueness.
+
+\subsection*{Method}
+We first construct a backward self-similar solution near one point, an approach that Mooney used for his systems \cite[Proposition~2.1]{M}. In dimension three it couples two copies of the trace-free quadratic cone with different radial amplitudes. In dimension five it combines linear and quadratic spherical harmonics, and its gradient is unbounded. In each case we prove a strict supporting inequality for the flux on the whole gradient image and extend it to a uniformly convex density by a supremum of paraboloids. The supporting-plane method of convex extension is that of \cite[Sec.~2.1]{MS}. In dimension five two gradients can have very different sizes, and the inequality reduces to the positivity of a $2\times2$ matrix of polynomials and one further polynomial.
+
+A spatial cutoff changes the equation. We repair it in Section~\ref{sec:loc} by adjoining components that solve the heat equation. Their gradients encode the position in space and time, so the correction becomes a function of the enlarged gradient, and a divergence-free flux built from skew matrices keeps the heat equation for every added component. The use of additional components that make the position readable from the gradient appears for stationary problems in \cite[Sec.~6.7]{DKM}, followed there by an extension result for unbounded sets of gradients \cite[Proposition~7.1]{DKM}. The encoding of time, the skew compensation and the two self-similar profiles are new here.
+
+\subsection*{Role of the computer}
+The strict supporting inequalities rest on Lemmas~\ref{gap} and~\ref{cone:certificate}. In each of them finitely many rational numbers have to be positive, and a computer evaluated these numbers in exact rational arithmetic. The two lemmas and the rule \eqref{bern} contain all coefficients and all steps, so a reader can repeat the check from the text.
+
+\subsection*{Organization}
+Section~\ref{sec:loc} turns a local profile into a periodic flow, once for both theorems. Section~\ref{sec:three} constructs the profile in dimension three, and Section~\ref{cone:section} the one in dimension five. Section~\ref{sec:energy} treats uniqueness and continuation and proves Theorems~\ref{main3} and~\ref{main5} and Corollary~\ref{sharp}.
+
+\section{From a local profile to a periodic flow}\label{sec:loc}
+
+Write $r=|x|$ and $e=x/r$, and let $\nabla_S$ and $\Delta_S$ be the gradient and the Laplacian of the unit sphere $S^{n-1}$, with $\nabla_S$ taken in ambient coordinates. We identify the closed unit ball $\overline B$ of $\R^n$ with a coordinate ball in $\T^n$. For a Euclidean space $E$, gradients of $E$-valued maps lie in $E\otimes\R^n$.
+
+\begin{proposition}\label{loc}
+Let $n\ge2$, let $E$ be a finite-dimensional Euclidean space, and let
+\[
+ U:\ (\overline B\times[-1,0])\setminus\{(0,0)\}\to E
+\]
+be smooth, up to the boundary and both end times. Let $F_0\in C^\infty(E\otimes\R^n)$ satisfy $DF_0(0)=0$ and $0<\lambda_*I\le D^2F_0\le\Lambda_*I$, and let $U_t=\Div DF_0(DU)$ for $t<0$. Suppose that
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2.2em]
+\item in some orthonormal basis of $E$ each component of $U(\cdot,t)$ is either even or odd in $x$, with the same parity for all $t$;
+\item for $1/2\le r\le3/4$ the radial part of the flux is a finite sum
+\[
+ DF_0(DU)\,e=\sum_l\phi_l(r,t,e),\qquad \Delta_S\phi_l=-\lambda_l\phi_l,\quad \lambda_l>0,
+\]
+with $\phi_l$ smooth for $-1\le t\le0$.
+\end{enumerate}
+Let $\chi$ be a smooth radial cutoff with $\chi=1$ for $r\le1/2$ and $\chi=0$ for $r\ge3/4$. Then there are a smooth solution $\zeta:\T^n\times\R\to\R^{n(n+1)}$ of the heat equation, a constant $K>0$, and a density $F$ as in \eqref{flow} with $m=\dim E+n(n+1)$, such that
+\[
+ u=(\chi U,K\zeta)
+\]
+satisfies $u_t=\Div DF(Du)$ on $\T^n\times[-1,0)$.
+\end{proposition}
+
+The rest of this section proves the proposition. Extend by zero outside the coordinate ball and set
+\[
+ v=\chi U,\qquad A=Dv,\qquad
+ \Phi=\chi\,DF_0(DU)+r\chi'(r)\sum_l\frac{\nabla_S\phi_l}{\lambda_l},\qquad
+ \sigma=\Phi-DF_0(A).
+\]
+The last summand of $\Phi$ is tangential and has divergence $-\chi'\sum_l\phi_l$ by (b). This cancels the term with the derivative of the cutoff in the divergence of the first summand. Thus $\Div\Phi=v_t$ for $t<0$. For $r\le1/2$ we have $\sigma=0$, and for $r\ge3/4$ we have $\sigma=0$ because $DF_0(0)=0$. Hence $\sigma$ is supported in the closed annulus $1/2\le r\le3/4$ and is smooth up to both end times. The gradient $A$ itself may be unbounded near $(0,0)$.
+
+For a spatial or time index $\mu$ define
+\[
+ h(-1)=0,\qquad h'(t)=\frac{1}{(2\pi)^n}\int_{\T^n}\sigma:\partial_tA\,\dd x,\qquad
+ g_\mu=\partial_\mu h-\sigma:\partial_\mu A ,
+\]
+where $h$ depends on $t$ only. All $g_\mu$ are smooth up to the ends and have zero spatial mean. For a spatial index $j$ this uses, at each $t<0$,
+\[
+ \int\sigma:\partial_jA
+ =\int\Phi:D\partial_jv-\int\partial_j(F_0(A))
+ =-\int v_t\cdot\partial_jv=0,
+\]
+since each component of $v$ is either even or odd under $x\mapsto-x$. The identity extends to $t=0$ by smoothness of the product on the left.
+
+\subsection{A divergence-free auxiliary flux}
+Let $\zeta$ consist of the real and imaginary parts of the $n(n+1)/2$ functions
+\[
+ \exp(-|k|^2t+\mathrm i\,k\cdot x),
+ \qquad k\in\{e_i:1\le i\le n\}\cup\{e_i+e_j:1\le i<j\le n\},
+\]
+where $e_i$ are the coordinate vectors. These $n(n+1)$ real functions solve the heat equation. Their spatial gradient $Z=D\zeta$ embeds the closed space-time cylinder $\T^n\times[-1,0]$ smoothly in $\R^{n(n+1)\times n}$. Indeed the modes with $|k|=1$ recover the time from the amplitude and all $n$ circle coordinates from the phases. The same holds on a longer time interval.
+
+\begin{lemma}\label{aux}
+There is a smooth $n(n+1)\times n$ matrix field $\Psi$ on the closed cylinder such that $\Div\Psi=0$ and $\Psi:\partial_\mu Z=g_\mu$ for each $\mu$.
+\end{lemma}
+\begin{proof}
+First choose a smooth $n\times(n+1)$ field $V$ with $\sum_j\partial_jV_{j\mu}=g_\mu$ and $\sum_jV_{jj}=0$, where $j$ ranges over spatial indices. For its time column take $\nabla\Delta^{-1}g_t$, with $g_t$ denoting the time component. For the $n$ spatial columns, at each nonzero Fourier frequency $\xi$ the map $M\mapsto\xi^{\mathsf T}M$ on trace-free matrices is onto. Indeed an annihilator $w$ of the range would require $\xi\otimes w$ to be a multiple of $I$, forcing $w=0$. Use the least-norm right inverse with the factor $1/\mathrm i$ for differentiation and set the mean to zero. This multiplier respects complex conjugacy at opposite frequencies and is bounded by $C/|\xi|$ by homogeneity and continuity on the sphere. Fourier decay, also for all time derivatives, gives smoothness.
+
+Pointwise we seek skew matrices $Q^\alpha$, one for each component $\zeta^\alpha$, satisfying
+\begin{equation}\label{skew}
+ V_{j\mu}=\sum_{\alpha,i}Q^\alpha_{ij}\,\partial_i\partial_\mu\zeta^\alpha .
+\end{equation}
+The pairs $(D^2_x\zeta^\alpha,\partial_tD_x\zeta^\alpha)$ span $\Sym(n)\times\R^n$ at every point. Each sine-cosine pair separates the two entries $k\otimes k$ and $k$, up to nonzero factors, and the $n(n+1)/2$ rank-one matrices $k\otimes k$ span the symmetric matrices. Hence the range in the spatial columns is the span of products of skew and symmetric matrices. These have zero trace and span every trace-free matrix. Multiplication of elementary skew matrices by coordinate projections gives the off-diagonal units up to sign, and multiplication by symmetric off-diagonal pairs gives the diagonal differences. Products of skew matrices with vectors span the independent time column. Thus \eqref{skew} is solvable by a smooth right inverse, for instance $L^*(LL^*)^{-1}$ for the linear map $L$ on the right side of \eqref{skew} into that fixed range.
+
+Put $\Psi^\alpha_i=\sum_j\partial_jQ^\alpha_{ij}$. Skew symmetry gives $\Div\Psi=0$ and cancels the term with third derivatives of $\zeta$ in $\sum_j\partial_jV_{j\mu}$. The remaining term is $\Psi:\partial_\mu Z$.
+\end{proof}
+
+\subsection{A single density on the enlarged matrix space}
+Regard $\sigma$ as a function of the point $Z(x,t)$ on the embedded cylinder. Extend it to a smooth compactly supported matrix function $\sigma_0(W)$ on the ambient space $\R^{n(n+1)\times n}$, zero in a neighborhood of $Z(0,0)$. There is also a compactly supported smooth scalar function $c_0$ with
+\[
+ c_0(Z)=h-\sigma:A,\qquad Dc_0(Z)=\Psi-D\sigma_0(Z)^*A .
+\]
+Here the star denotes the adjoint, so that $D\sigma_0(Z)^*A$ is the gradient of $W\mapsto\sigma_0(W):A$ at $W=Z$ for fixed $A$.
+The prescribed derivative is smooth since $D\sigma_0$ vanishes near $Z(0,0)$. Its contraction with $\partial_\mu Z$ is $g_\mu-(\partial_\mu\sigma):A=\partial_\mu(h-\sigma:A)$, which is precisely the compatibility with the prescribed values. To construct the two extensions, extend values and normal derivatives slightly past the ends in the longer cylinder. In tubular coordinates use the extended value plus the inner product of the normal derivative with the normal offset, and multiply by a cutoff equal to one near the compact image. For $\sigma_0$ only the values are used.
+
+Choose a smooth bounded truncation $\kappa_\ell(P)=\ell\kappa_1(P/\ell)$ of the identity, where $\kappa_1$ equals the identity on the unit ball and vanishes outside the ball of radius two. For gradient variables $P\in E\otimes\R^n$ and $S\in\R^{n(n+1)\times n}$ put
+\begin{equation}\label{density}
+ F(P,S)=F_0(P)+\tfrac12|S|^2+\sigma_0(S/K):\kappa_\ell(P)+c_0(S/K).
+\end{equation}
+Choose $\ell$ above all values of $|A|$ at points where $\sigma_0(Z)$ or $D\sigma_0(Z)$ is nonzero. This is possible because $\sigma_0$ vanishes on an open neighborhood of $Z(0,0)$, and $A$ is bounded on the compact complement of its preimage. Increase $\ell$ further so that the perturbation of the $P$ Hessian, of order $1/\ell$, is below half the lower bound $\lambda_*$ for $D^2F_0$. Then fix $\ell$ and take $K$ large. The mixed Hessian and the perturbation of the $S$ Hessian are uniformly $O(K^{-1})$ and $O(K^{-2})$, respectively. Thus the full Hessian has positive uniform lower and finite upper bounds.
+
+Where $\sigma_0(Z)$ or $D\sigma_0(Z)$ is nonzero, the truncation agrees with the identity near $A$. Elsewhere its value and derivative do not affect the equation. At $(P,S)=(A,KZ)$ the two blocks of $DF$ therefore equal
+\[
+ DF_0(A)+\sigma=\Phi,\qquad
+ KZ+\frac{D\sigma_0(Z)^*A+Dc_0(Z)}{K}=KZ+\frac{\Psi}{K}.
+\]
+Their divergences are $v_t$ and $K\Delta\zeta=K\zeta_t$. This is \eqref{flow} for $u=(v,K\zeta)$, and Proposition~\ref{loc} is proved.
+
+\section{A Lipschitz profile in three dimensions}\label{sec:three}
+
+\subsection{A finite positivity test}
+Sections~\ref{sec:three} and~\ref{cone:section} use the following standard rule to prove that a polynomial is positive on the unit square. Let $\Pi(s,b)=\sum_{k,l}c_{kl}s^kb^l$ have degree at most $\mathsf d$ in each variable. Divide both axes in half, and on each of the four squares write $s=(\iota_1+X)/2$, $b=(\iota_2+X')/2$ with $\iota_1,\iota_2\in\{0,1\}$ and $X,X'\in[0,1]$. The coefficient of $\Pi$ at $(i,j)$, $0\le i,j\le\mathsf d$, in the tensor product Bernstein basis of degree $\mathsf d$ in $X$ and in $X'$ is
+\begin{equation}\label{bern}
+ \sum_{k,l}c_{kl}\mathsf W_{\mathsf d}(i,k,\iota_1)\mathsf W_{\mathsf d}(j,l,\iota_2),\qquad
+ \mathsf W_{\mathsf d}(i,k,\iota)=2^{-k}\sum_{h=0}^k\binom kh\iota^{k-h}\,\frac{\binom ih}{\binom{\mathsf d}h}.
+\end{equation}
+Here $0^0=1$ and $\binom ih=0$ for $h>i$. This follows by expanding the shifted monomials, since the Bernstein coefficients of $X^h$ in degree $\mathsf d$ are $\binom ih/\binom{\mathsf d}h$. The basis functions are nonnegative and sum to one, so the least coefficient is a lower bound for $\Pi$ on the square.
+
+\subsection{The profile}
+In the rest of this section $n=3$. Use the Euclidean target $E=\Sym_0(3)\oplus\Sym_0(3)$, two copies of the trace-free symmetric matrices. Thus $\dim E=10$. For $0<|x|\le1$ and $-1\le t\le0$ put
+\[
+ r=|x|,\quad e=x/r,\quad s=\frac r{\sqrt{r^2-t}},\quad
+ Y(e)=\sqrt{3/2}\,(e\otimes e-I/3),\quad
+ R=Y\otimes e,\quad T=\nabla_SY .
+\]
+We have $|Y|=|R|=1$, $R:T=0$, $\Delta_SY=-6Y$ and $|T|^2=6$. Indeed $r^2Y$ is harmonic, and the last identity follows by applying the spherical Laplacian to $|Y|^2$. A pair multiplying $Y,R,T$ gives the two copies. Define
+\begin{equation}\label{three:def}
+\begin{aligned}
+ q(s)&=(s-29s^3/100,\,s^3/100), & a(s)&=(s/5,\,19s/5),\\
+ \mathcal D&=s(1-s^2)\partial_s, &
+ p&=q+\mathcal Dq,\qquad d=\mathcal Da+2a-s^3q',\\
+ U(x,t)&=r\,q(s)Y(e),&
+ P&=pR+qT,\qquad G=aR+dT/6 .
+\end{aligned}
+\end{equation}
+Since $r\partial_rs=s(1-s^2)$ and $2r^2\partial_ts=s^3$,
+\begin{equation}\label{flux}
+ DU=P,\qquad r\Div G=(\mathcal Da+2a-d)Y=s^3q'Y=2rU_t .
+\end{equation}
+The divergence of the tangential part uses $\Delta_SY$. The map $U$ is smooth at $x=0$ for negative times since both $rsY$ and $rs^3Y$ are $r^2Y$ times smooth functions of $r^2$. The fields $P,G$ are polynomials in $v=se$. In fact $2R+T$ is linear in $e$, being the gradient of $r^2Y$ at $e$, while $p-2q$ and $a-d/3$ are odd polynomials starting at degree at least three. Consequently \eqref{flux} holds across the center as well.
+
+The gradient is bounded and $|U_t|\le C/r$, locally square integrable up to time zero. The continuous terminal trace is the even cone $r\,q(1)Y(e)$. A nonzero even homogeneous map of degree one cannot be differentiable at the vertex, since its derivative there would have to agree with the map. To realize \eqref{flux} it remains to construct a density $F_0$ with $DF_0(P)=G/2$.
+
+\subsection{Strict support on a parameter ball}
+Put $f(0)=0$ and $f'=a\cdot p'+d\cdot q'$. We also write $f(v)=f(|v|)$, a polynomial since $f$ is even. If $e,e'$ are unit vectors and $z=e\cdot e'$, then
+\begin{align}
+ G(se):P(be')&=z\big[M(s,b)+(z^2-1)N(s,b)\big],\label{cross}\\
+ M&=a(s)\cdot p(b)+d(s)\cdot q(b),\nonumber\\
+ N&=(3a(s)-d(s))\cdot(p(b)-2q(b))/2 .\nonumber
+\end{align}
+To see this, set $W=2R+T$. Then $W(e):R(e')=2z$ by the derivative of $r^2Y$, and $W(e):W(e')=10z$ by linearity and $|W|^2=10$. Only $R(e):R(e')=z(3z^2-1)/2$ contributes a cubic term. At $z=1$ the contraction equals $M$. In particular angular differentiation at $e'=e$ gives zero and $\dd f=G:\dd P$.
+
+\begin{lemma}\label{gap}
+For some $c,\delta>0$ and all $|v|,|w|\le1+\delta$,
+\[
+ f(w)-f(v)-G(v):(P(w)-P(v))\ \ge\ c|w-v|^2 .
+\]
+\end{lemma}
+\begin{proof}
+Write $v=se$, $w=be'$. For $y=s^2$, $\eta=b^2$, put
+\[
+ L(s,b)=\frac{f(b)-f(s)-M(s,b)+M(s,s)}{(b-s)^2},\qquad
+ \Theta(y,\eta;\omega)=\frac{M(s,b)+\omega N(s,b)}{sb}.
+\]
+These are polynomials, by tangency in the first quotient and by oddness in each radius in the second. By \eqref{cross} the left side is
+\[
+ (b-s)^2L(s,b)+sb(1-z)\,\Theta(s^2,b^2;z(1+z)).
+\]
+Here $z(1+z)\in[-1/4,2]$. The exact polynomials are given by
+\begin{align*}
+ f(s)&=s^2/2-111s^4/200+7s^6/20-3789s^8/40000,\\
+ M/(sb)&=1-6y/5-17\eta/50+87y^2/100+31y\eta/100
+       +3\eta^2/50-1263y^2\eta/5000,\\
+ N/(sb)&=y\eta(-91/100+1719y/2500+93\eta/200-3789y\eta/10000).
+\end{align*}
+The following finite check in rational arithmetic gives strict positivity on the unit square. The table lists the least coefficient \eqref{bern} on the square $(\iota_1,\iota_2)$. The variables of $L$ are $s,b$ and those of $\Theta$ are $y,\eta$.
+\begin{center}\small
+\begin{tabular}{@{}lccccc@{}}\toprule
+ & $\mathsf d$ & $(0,0)$ & $(0,1)$ & $(1,0)$ & $(1,1)$\\ \midrule
+$L$ &6&$16051/128000$&$91733/2560000$&$308293/6400000$&$35419/2400000$\\
+$\Theta(\cdot,\cdot;2)$ &2&$23537/80000$&$1387/10000$&$3481/20000$&$3/1250$\\
+$\Theta(\cdot,\cdot;-1/4)$ &2&$342529/640000$&$74509/160000$&$74477/160000$&$8121/20000$\\
+\bottomrule\end{tabular}
+\end{center}
+To form $L$, replace each monomial $s^ib^j$ in $M$ by
+\[
+ \sum_{k=0}^{i+j-2}
+ \left[\frac{j(k+1)}{i+j}-\max\{k+1-i,0\}\right]
+ s^kb^{i+j-2-k}.
+\]
+Indeed multiplication by $(b-s)^2$ gives $(jb^{i+j}+is^{i+j})/(i+j)-s^ib^j$, as required by the definition of $f'$. Since $\Theta$ is affine in $\omega$, compactness now gives strict lower bounds, still valid on slightly larger squares. Use $|se-be'|^2=(s-b)^2+2sb(1-z)$ to conclude.
+\end{proof}
+
+\subsection{Extension of the local density}
+For $\epsilon>0$ with $\epsilon\,\operatorname{Lip}(P)^2<c/2$ on the enlarged ball, set
+\[
+ H(X)=\max_{|v|\le1+\delta}
+ \{f(v)+G(v):(X-P(v))+\epsilon|X-P(v)|^2\}.
+\]
+At $X=P(w)$, $|w|\le1$, Lemma~\ref{gap} shows that the unique maximizer is $w$, with a deficit at least $c|v-w|^2/2$. It is interior and its parameter Hessian is negative definite. By the implicit function theorem it varies smoothly for $X$ near $P(w)$, since compactness forces every maximizer to remain near $w$. Thus $H$ is smooth near $P(\overline B)$ and $DH(P(w))=G(w)$.
+
+The function $H-\epsilon|X|^2$ is a supremum of affine functions of uniformly bounded slope, hence convex and Lipschitz. Mollify $H$ at a fixed small scale and blend the mollification with $H$ using a smooth cutoff compactly supported in the smooth region, equal to one near $P(\overline B)$. The Hessian remains uniformly positive by $C^2$ convergence on the compact transition region. It is bounded globally since convolution of a Lipschitz function with a fixed smooth compactly supported kernel has bounded second derivatives. Half of the resulting density is $F_0$. We have
+\begin{equation}\label{three:realized}
+ DF_0(DU)=G/2,\qquad U_t=\Div DF_0(DU),\qquad DF_0(0)=0 .
+\end{equation}
+
+Proposition~\ref{loc} applies to this profile. All components of $U$ are even in $x$. The radial part of the flux is $DF_0(DU)\,e=a(s)Y(e)/2$, with $\Delta_SY=-6Y$.
+
+\section{An unbounded profile in five dimensions}\label{cone:section}
+
+We now construct a solution on $|x|\le1$, $-1\le t<0$, for $n=5$. The target has dimension $43$. We seek
+\[
+ U_t=\Div DF_0(DU),\qquad
+ F_0\in C^\infty,\qquad 0<cI\le D^2F_0\le CI
+\]
+with the Hessian bounds on the full matrix space. Our profile uses a vector spherical harmonic and a trace-free quadratic spherical harmonic. The growing common factor in its gradient introduces an extra condition. Supporting planes must separate all pairs of gradients even when their two sizes vary independently. We reduce this condition to positivity of a polynomial matrix of size two and a scalar polynomial. In this section the letters $E$, $U$, $P$, $G$, $M$, $N$, $L$, $H$ and $F_0$ of Section~\ref{sec:three} have new meanings.
+
+\subsection{The two angular modes}
+Write $r=|x|$, $e=x/r$, and set
+\[
+ \gamma=\frac{101}{100},\qquad
+ s=\frac{r}{\sqrt{r^2-t}},\qquad
+ \rho=(r^2-t)^{-\gamma/2},\qquad
+ \mathcal D=s(1-s^2)\partial_s .
+\]
+For $l=1,2$ let
+\[
+ Y_1(e)=e,\qquad
+ Y_2(e)=\sqrt{5/4}\,(e\otimes e-I/5),\qquad
+ R_l=Y_l\otimes e,\qquad T_l=\nabla_SY_l.
+\]
+With $\lambda_1=4$, $\lambda_2=10$, we have $\Delta_SY_l=-\lambda_lY_l$ by harmonicity of $r^lY_l$. Also $|Y_l|=|R_l|=1$, $R_l:T_l=0$ and $|T_l|^2=\lambda_l$. The last identity follows by applying the spherical Laplacian to $|Y_l|^2$.
+
+Take Euclidean spaces $E_1,E_2$ of dimensions three and two. The target is the orthogonal sum
+\[
+ E=(E_1\otimes\R^5)\oplus(E_2\otimes\Sym_0(5)),
+\]
+where $\Sym_0(5)$ is the space of trace-free symmetric matrices, with the Frobenius norm and dimension $14$. We suppress the tensor product between a coefficient vector in $E_l$ and a field $Y_l,R_l$ or $T_l$. The coefficient functions $q_l,a_l$ specified below are even polynomials for $l=1$ and odd polynomials for $l=2$. Set
+\begin{align}
+ U(x,t)&=r\rho\sum_{l=1}^2q_l(s)Y_l(e),\label{cone:U}\\
+ p_l&=(1-\gamma s^2)q_l+\mathcal Dq_l,\nonumber\\
+ d_l&=(4-\gamma s^2)a_l+\mathcal Da_l
+         -s^2(\gamma q_l+sq_l'),\nonumber\\
+ P(se)&=\sum_{l=1}^2(p_lR_l+q_lT_l),\qquad
+ G(se)=\sum_{l=1}^2(a_lR_l+d_lT_l/\lambda_l).\label{cone:PG}
+\end{align}
+Since $r\partial_r\log\rho=-\gamma s^2$ and $r\partial_rs=s(1-s^2)$,
+\begin{equation}\label{cone:flux}
+ DU=\rho P(se),\qquad
+ r\Div(\rho G(se))=
+ \rho\sum_ls^2(\gamma q_l+sq_l')Y_l=2rU_t .
+\end{equation}
+Indeed the radial part contributes $(4-\gamma s^2)a_l+\mathcal Da_l$ and the tangential part contributes $-d_l$ after dividing by $\rho$. The time derivative uses $2r^2\partial_ts=s^3$.
+
+Both $P$ and $G$ are polynomials in $v=se$. For the first mode $R_1+T_1=I$, and $p_1-q_1$, $a_1-d_1/4$ start in degree at least two. For the second, $2R_2+T_2$ is linear in $e$, being the derivative of $r^2Y_2$ at $e$, and $p_2-2q_2$, $a_2-d_2/5$ start in degree at least three. The same parity properties give smoothness of $U$ at $x=0$ for $t<0$. Thus the divergence identity extends across the center.
+
+\subsection{Exact coefficients}
+The following prescription uses only inner products. Write $\mathcal I_1=\{0,2,4\}$, $\mathcal I_2=\{1,3\}$, $\mathcal J_1=\{0,2,4,6\}$ and $\mathcal J_2=\{1,3,5\}$. Choose vectors $Q_j\in E_l$ for $j\in\mathcal I_l$ whose inner products $C_{ij}=Q_i\cdot Q_j$, for $i,j$ in the same $\mathcal I_l$, are the entries of the following matrix $C$, indexed from zero, in which $\mathrm{Id}_5$ is the identity matrix of size five:
+\begin{align*}
+ C&=\frac{\mathrm{Id}_5}{16000}+\mathbf u\mathbf u^{\mathsf T}+\mu\,\mathbf w\mathbf w^{\mathsf T},
+ &\mu&=\frac{196761054453131}{2039396416864000},\\
+ \mathbf u&=(1,0,-2,0,1)^{\mathsf T},
+ &\mathbf w&=(1,0,-3/10,0,0)^{\mathsf T}.
+\end{align*}
+This matrix is positive definite, and its entries between even and odd indices vanish. For $i\in\mathcal J_l$ let $A_i\in E_l$ be determined by $A_i\cdot Q_j=B_{ij}$ for $j\in\mathcal I_l$, and define
+\[
+ q_l(s)=\sum_{j\in\mathcal I_l}s^jQ_j,\qquad
+ a_l(s)=\sum_{i\in\mathcal J_l}s^iA_i .
+\]
+We use the following matrix, with row and column indices starting at zero.
+\[
+ B=
+ \begin{pmatrix}
+ 7/20&0&-43/100&0&21/100\\
+ 0&1/25&0&-3/100&0\\
+ b_{20}&0&1/5&0&-3/20\\
+ 0&9/50&0&13/25&0\\
+ b_{40}&0&-2/25&0&-113/100\\
+ 0&11/50&0&17/10&0\\
+ b_{60}&0&b_{62}&0&0
+ \end{pmatrix},
+\]
+\begin{align*}
+ b_{20}&=-\frac{77598708636630463}{285515498360960000},
+ & b_{40}&=-\frac{29631830702353559}{56913388377600000},\\[5pt]
+ b_{60}&=\frac{9145529029}{28905696000},
+ & b_{62}&=-\frac{40710901}{38464000}.
+\end{align*}
+The longer entries and $\mu$ enforce the tangency identity \eqref{cone:tangency} below.
+
+\subsection{Reduction to two support tests}
+For $s,b\ge0$ and $z=e\cdot e'$ with $e,e'\in S^4$, write
+\begin{align*}
+ M_l(s,b)&=a_l(s)\cdot p_l(b)+d_l(s)\cdot q_l(b),\\
+ N_l(s,b)&=\tfrac14\big((3+l)a_l(s)-d_l(s)\big)
+                           \cdot\big(p_l(b)-lq_l(b)\big),\\
+ M&=M_1+M_2,\qquad \Gamma(s)=M(s,s).
+\end{align*}
+Direct contraction gives
+\begin{equation}\label{cone:cross}
+ G(se):P(be')=M_1+(z^2-1)N_1+z\big(M_2+(z^2-1)N_2\big).
+\end{equation}
+For the first mode use $R_1=e\otimes e$ and $T_1=I-R_1$. For the second write both factors in terms of $2R_2+T_2$ and $R_2$. The first of these fields is linear, its contraction at $e$ with $R_2(e')$ is $2z$, and $R_2(e):R_2(e')=z(5z^2-1)/4$. Only the last contraction contributes a cubic term. The value at $z=1$ fixes the linear term.
+
+Define
+\begin{equation}\label{cone:tests}
+\begin{aligned}
+ J(s,b)&=\frac{\Gamma(s)-M(s,b)}{b-s},&
+ L(s,b)&=\frac{\Gamma(s)+\Gamma(b)-2M(s,b)}{(b-s)^2},\\
+ \mathcal H(s,b)&=\begin{pmatrix}\Gamma(s)&J(s,b)\\J(s,b)&L(s,b)\end{pmatrix},&
+ \mathcal A(s,b,z)&=\frac{M_2+(1+z)(N_1+zN_2)}{sb}.
+\end{aligned}
+\end{equation}
+
+\begin{lemma}\label{cone:certificate}
+The quotients in \eqref{cone:tests} are polynomials. On $[0,1]^2$ the matrix $\mathcal H$ is positive definite and $\mathcal A$ is strictly positive for $-1\le z\le1$.
+\end{lemma}
+\begin{proof}
+Here are details of the rational calculation. They also specify a finite check independent of the choice of bases in the two targets. Sum over $i\in\mathcal J_l$, $j\in\mathcal I_l$, putting $C_{ij}=0$ for $i>4$. The contribution to $M_l$ of this pair is
+\begin{equation}\label{cone:monomial}
+ s^ib^j\left((5+i+j)B_{ij}-(\gamma+i)(B_{ij}+C_{ij})s^2
+                      -(\gamma+j)B_{ij}b^2\right).
+\end{equation}
+Its contribution to $4N_l$ is
+\[
+ s^ib^j
+ \left((l-1-i)B_{ij}+(\gamma+i)(B_{ij}+C_{ij})s^2\right)
+ \left(j+1-l-(\gamma+j)b^2\right).
+\]
+In particular $sb$ divides the numerator of $\mathcal A$. Writing $M=\sum m_{ij}s^ib^j$, substitution gives
+\begin{equation}\label{cone:tangency}
+ \sum_{i+j=k}(i-j)m_{ij}=0
+ \qquad(k=2,4,6,8,10,12).
+\end{equation}
+Equivalently the two partial derivatives of $M$ agree on the diagonal, so that $L$ is a polynomial. For an explicit check, each term $c\,s^ib^j$ in $M$ contributes $c\,s^{i+j}$ to $\Gamma$, $-c\,s^i\mathsf E_j$ to $J$, and $c(\mathsf F_{i+j}-2s^i\mathsf F_j)$ to $L$, where
+\[
+ \mathsf E_k=\sum_{h=0}^{k-1}s^hb^{k-1-h},\qquad
+ \mathsf F_k=\sum_{h=0}^{k-2}(h+1)s^hb^{k-2-h}
+\]
+with empty sums zero. The last rule subtracts the linear terms at $b=s$, which sum to zero by tangency.
+
+Apply the rule \eqref{bern} on the four half-size squares. For $\mathcal H$ take degree $\mathsf d=12$ in each variable. For the angular test first take the degree-two Bernstein coefficients in $z$ on $[-1,0]$ and $[0,1]$. Before division by $sb$ these are $M_2+\nu_1N_1+\nu_2N_2$ for
+\[
+ (\nu_1,\nu_2)=(0,0),\ (1/2,-1/2),\ (1,0),\
+                 (3/2,1/2),\ (2,2).
+\]
+After division use degree $\mathsf d=7$ in each of $s,b$.
+
+The following entries are the floors of $1000$ times the respective minima on each square. The first two columns of values refer to the leading entries and determinants of the individual coefficient matrices. The last ranges over all five angular coefficient lists.
+\begin{center}
+\begin{tabular}{@{}cccc@{}}\toprule
+$(\iota_1,\iota_2)$ & Leading entry & Determinant & Angular coefficient\\ \midrule
+$(0,0)$ &704&81&68\\
+$(0,1)$ &704&27&26\\
+$(1,0)$ &187&64&734\\
+$(1,1)$ &187&5&1155\\ \bottomrule
+\end{tabular}
+\end{center}
+Thus every coefficient matrix is positive definite and every angular coefficient is positive. The basis functions are nonnegative and sum to one, proving the assertion.
+\end{proof}
+
+\subsection{Extension on the unbounded gradient image}
+By compactness the bounds of Lemma~\ref{cone:certificate} persist on $[0,1+\delta]^2$ for some $\delta>0$, uniformly in $z$. For $v=se$, $w=be'$, $s,b\le1+\delta$ and $\alpha,\beta\ge0$, prescribe the value $\alpha^2\Gamma(s)/2$ and derivative $\alpha G(v)$ at $\alpha P(v)$. Twice the gap between the prescribed value at $\beta P(w)$ and the affine support from $\alpha P(v)$ equals
+\begin{equation}\label{cone:gap}
+\begin{aligned}
+ &\alpha^2\Gamma(s)+\beta^2\Gamma(b)-2\alpha\beta G(v):P(w)\\
+ &\quad=
+ \begin{pmatrix}\alpha-\beta\\ \beta(b-s)\end{pmatrix}^{\!\mathsf T}
+ \mathcal H(s,b)
+ \begin{pmatrix}\alpha-\beta\\ \beta(b-s)\end{pmatrix}
+ +2\alpha\beta sb(1-z)\mathcal A(s,b,z).
+\end{aligned}
+\end{equation}
+This is at least a fixed positive multiple of
+\[
+ (\alpha-\beta)^2+\beta^2|v-w|^2 .
+\]
+Indeed if $\alpha\ge\beta/2$ use $|v-w|^2=(s-b)^2+2sb(1-z)$. Otherwise the first squared difference alone controls both terms since the parameter ball is bounded. This expression in turn controls $|\alpha P(v)-\beta P(w)|^2$ by boundedness and Lipschitz continuity of $P$ on that ball.
+
+Fix $\epsilon>0$ sufficiently small and define on the matrix space
+\begin{equation}\label{cone:envelope}
+ H(X)=\sup_{\substack{\alpha\ge0\\ |v|\le1+\delta}}
+ \left\{\alpha^2\Gamma(|v|)/2+
+ \alpha G(v):(X-\alpha P(v))+\epsilon|X-\alpha P(v)|^2\right\}.
+\end{equation}
+The coefficient of $\alpha^2$ is $-\Gamma(|v|)/2+\epsilon|P(v)|^2$, uniformly negative by the lemma. Thus the supremum is attained with $\alpha\le C|X|$, by comparing with $\alpha=0$. The function $H$ is positively two-homogeneous and $H-\epsilon|X|^2$ is convex.
+
+For $X=\beta P(w)$ with $\beta>0$ and $|w|\le1$, \eqref{cone:gap} ensures, after fixing $\epsilon$ small enough, that the maximizer is uniquely $(\beta,w)$ with deficit bounded below by $c((\alpha-\beta)^2+\beta^2|v-w|^2)$. In particular it is interior with negative definite parameter Hessian. The data in \eqref{cone:envelope} are smooth even at $v=0$ since $\Gamma$ is an even polynomial and $P,G$ are polynomials. The implicit function theorem gives a smooth maximizer in a neighborhood of $X$, since local boundedness of maximizing scales and compactness force all maximizers to remain near $(\beta,w)$. Consequently $H$ is smooth there and
+\[
+ DH(\beta P(w))=\beta G(w).
+\]
+
+We detail how to retain a globally bounded Hessian. On the unit sphere of the matrix space, the directions $P(w)/|P(w)|$ for $|w|\le1$ form a compact set in the smooth region, since $\Gamma(|w|)=G(w):P(w)>0$. Average $H(OX)$ over rotations $O$ using a smooth nonnegative approximate identity of total mass one near the identity of the rotation group. The averages are smooth away from zero, positively two-homogeneous, and remain uniformly convex with the same lower bound. Smoothness follows by moving the rotation of $X$ onto the smooth averaging kernel in local rotation coordinates. The averages converge in $C^2$ on compact subsets of the smooth region away from zero. On the sphere choose a smooth cutoff equal to one near the indicated compact set of directions and supported in that smooth region. Extend the cutoff by degree zero. Blend $H$ on the cutoff side with one sufficiently close average on the other. On the transition region on the sphere the Hessian error is small by $C^2$ convergence on a compact annulus about this region. Homogeneity extends the uniform lower bound to every nonzero $X$. The resulting function $H_1$ has bounded Hessian there by smoothness on the sphere and homogeneity. Its extension by zero is $C^1$ at the origin with derivative zero and retains uniform convexity, as seen by restricting to lines through the origin.
+
+Finally, only $\beta=\rho\ge2^{-\gamma/2}$ occurs in \eqref{cone:flux} on the cylinder under consideration. Hence its gradient image stays a positive distance from zero. Inside a smaller ball about zero replace $H_1$ by a fixed sufficiently fine ordinary mollification, blending on a compact annulus disjoint from the image. Uniform convexity persists by $C^2$ convergence on the annulus, and the Hessian is bounded there and in the inner ball by smoothness. Take $F_0$ to be half the resulting smooth function. We obtain
+\begin{equation}\label{cone:realized}
+ DF_0(DU)=\rho G(se)/2,\qquad
+ U_t=\Div DF_0(DU).
+\end{equation}
+In fact the inner mollification can be chosen so that $DF_0(0)=0$. To ensure this without any symmetry assumption, subtract the linear part of the mollification at zero times a cutoff supported in the inner ball and equal to one near zero. Fix this cutoff before taking the mollification scale small. The coefficient of the linear part tends to zero by $C^1$ convergence, so the Hessian error is uniformly small. We use this normalization in Proposition~\ref{loc}.
+
+\subsection{The terminal trace}\label{cone:trace}
+On the cylinder the pointwise bounds are
+\[
+ |U|\le Cr^{1-\gamma},\qquad |DU|\le Cr^{-\gamma},
+ \qquad |U_t|\le Cr^{-1-\gamma}.
+\]
+All three powers are square integrable in five dimensions. In particular $U$ is continuous into $L^2$ up to time zero by dominated convergence, and smooth through time zero away from the origin in the one-sided sense. Its terminal trace has norm
+\[
+ |U(x,0)|=r^{-1/100}
+       \left(|q_1(1)|^2+|q_2(1)|^2\right)^{1/2}.
+\]
+The constant is positive by independence of the coefficient vectors.
+
+For $t<0$ write $y=r/\sqrt{-t}$. Then
+\[
+ r\rho=r(r^2-t)^{-\gamma/2}=(-t)^{(1-\gamma)/2}\,y(1+y^2)^{-\gamma/2},\qquad \frac{1-\gamma}2=-\frac1{200}.
+\]
+The factor $y(1+y^2)^{-\gamma/2}$ is bounded because $\gamma>1$, and so $\|U(\cdot,t)\|_{L^\infty}\le C(-t)^{-1/200}$. Evaluating at $y=1$, where $s=1/\sqrt2$, gives the matching lower bound since $q_1(1/\sqrt2)\ne0$.
+
+Proposition~\ref{loc} applies to this profile. All components of the first mode are odd in $x$ and all components of the second are even. The radial part of the flux is $DF_0(DU)\,e=\sum_l\rho\,a_l(s)Y_l(e)/2$, with $\Delta_SY_l=-\lambda_lY_l$.
+
+\section{Energy solutions and proof of the theorems}\label{sec:energy}
+
+\subsection{Uniqueness}
+For two energy solutions $u_1,u_2$ of \eqref{flow} on $[-1,0]$ write $w=u_1-u_2$. Testing their difference with $w$ gives
+\[
+ \tfrac12\|w(t)\|_2^2+\lambda\int_{-1}^t\|Dw\|_2^2\,\dd\tau
+ \le \tfrac12\|w(-1)\|_2^2 .
+\]
+This test follows by time regularization in $H^1\subset L^2\subset H^{-1}$ and the inequality by integrating the Hessian bound along segments. In particular an energy solution is determined by its initial data.
+
+\subsection{Continuation}
+The energy flow continues forward from any $L^2$ trace for every density in \eqref{flow}. Here are the details, which we need for the dimension comparison. Project onto the first Fourier modes $|k|\le N$ and start with projected data. Testing the resulting ordinary differential equation with the solution and subtracting the constant flux $DF(0)$ gives uniform bounds in $L^\infty L^2$ and $L^2H^1$ on each finite interval, hence global existence of the approximations. The flux is bounded in $L^2$ and the time derivative in $L^2H^{-1}$. Pass to a weakly converging subsequence, writing $u$ for the limit and $B_*$ for the weak flux limit. Each fixed Fourier coefficient is equicontinuous in time, giving weak $L^2$ convergence at both endpoints by the uniform bound. The limit solves $u_t=\Div B_*$ with the given data and is continuous in $L^2$ by the Hilbert triple identity. Writing $u_N$ for the approximations, the energy identities and weak lower semicontinuity at the final time give
+\[
+ \limsup_N\iint DF(Du_N):Du_N\le\iint B_*:Du .
+\]
+Expand the integrated monotonicity inequality against an arbitrary $L^2$ matrix field $P$ and take the upper limit to obtain $\iint(B_*-DF(P)):(Du-P)\ge0$. Taking $P=Du\pm\epsilon Q$ with an arbitrary bounded matrix field $Q$, dividing by $\epsilon$ and using the bounded Hessian gives $B_*=DF(Du)$. This continuation glues across an endpoint by the common trace.
+
+\subsection{Proof of Theorem~\ref{main3}}
+Let $n=3$, let $U$ and $F_0$ be the profile and the density of Section~\ref{sec:three}, and let $u=(\chi U,K\zeta)$ be the solution of Proposition~\ref{loc}. The target has $10+12=22$ components. The added components are smooth. The map $U$ is smooth away from $(0,0)$, continuous everywhere with $U(0,0)=0$, and its spatial gradient is bounded. Together with $|U_t|\le C/r$ this gives the energy regularity on $[-1,0]$, including the $L^2$ trace by uniform convergence. By uniqueness $u$ is the energy solution for its smooth data at $t=-1$. The first ten components of the continuous trace $u(\cdot,0)$ equal the cone $r\,q(1)Y(e)$ near the origin, which is not differentiable there.
+
+To pass to $n>3$, keep $u$ independent of the remaining variables and add half the squared norm of the extra columns to the density on the first three columns.
+
+\subsection{Proof of Theorem~\ref{main5}}
+Let $n=5$, let $U$ and $F_0$ be the profile and the density of Section~\ref{cone:section}, and let $u=(\chi U,K\zeta)$ be the solution of Proposition~\ref{loc}. The target has $43+30=73$ components. The added components are smooth and bounded. The bounds of Section~\ref{cone:trace} give the energy regularity on $[-1,0]$ and the trace in $L^2$. By uniqueness $u$ is the energy solution for its smooth data at $t=-1$. The two rates follow from Section~\ref{cone:trace}. Indeed the added components are orthogonal to the first $43$, and the cutoff equals one near the origin, in particular at $r=\sqrt{-t}$ for $t$ close to zero. For $n>5$ argue as in the proof of Theorem~\ref{main3}, with the first five columns.
+
+\subsection{Proof of Corollary~\ref{sharp}}
+The examples are given by Theorems~\ref{main3} and~\ref{main5}. In the first one the trace is continuous, so no other representative of it is differentiable. Conversely let $u$ be an energy solution on $[-1,0]$ that is smooth for $t<0$. By the continuation above it extends to an energy solution past $t=0$, so $t=0$ becomes an interior time. The results of \cite{NS} require of the flux $DF$ that its derivative is continuous, bounded and uniformly positive, see \cite[(2), p.~2]{NS}, and this is \eqref{flow}. If $2\le n\le4$, part (i) of the corollary in \cite[p.~9]{NS} shows that $u$ is H\"older continuous near $\T^n\times\{0\}$, hence bounded there. If $n=2$, part (iii) of that corollary shows that $u$ is smooth near $\T^2\times\{0\}$, and its trace at $t=0$ is differentiable. For $n=1$ add an inactive spatial variable with quadratic energy and use the case $n=2$. \qed
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author assumes full responsibility for the correctness of this manuscript.
+
+\begin{thebibliography}{99}
+\bibitem{DKM} C. De Filippis, J. Kristensen and G. Mingione, \emph{Fat singular sets of minima of uniformly convex integrals}, \href{https://hexagonmath.org/2612.06637v1}{Hexagon 2612.06637v1} (2026).
+\bibitem{GKY} B. Guo, S. Kim and B. Yan, \emph{Irregular diffusions and loss of regularity in polyconvex gradient flows}, \href{https://arxiv.org/abs/2601.01035}{arXiv:2601.01035} (2026).
+\bibitem{HLN} W. Hao, S. Leonardi and J. Ne\v{c}as, \emph{An example of irregular solution to a nonlinear Euler--Lagrange elliptic system with real analytic coefficients}, Ann. Scuola Norm. Sup. Pisa Cl. Sci. (4) \textbf{23} (1996), 57--67.
+\bibitem{Mi} G. Mingione, \emph{Regularity of minima: an invitation to the dark side of the calculus of variations}, Appl. Math. \textbf{51} (2006), 355--426.
+\bibitem{M} C. Mooney, \emph{Finite time blowup for parabolic systems in two dimensions}, Arch. Ration. Mech. Anal. \textbf{223} (2017), 1039--1055.
+\bibitem{MS} C. Mooney and O. Savin, \emph{Some singular minimizers in low dimensions in the calculus of variations}, Arch. Ration. Mech. Anal. \textbf{221} (2016), 1--22.
+\bibitem{NS} J. Ne\v{c}as and V. \v{S}ver\'ak, \emph{On regularity of solutions of nonlinear parabolic systems}, Ann. Scuola Norm. Sup. Pisa Cl. Sci. (4) \textbf{18} (1991), 1--11.
+\bibitem{SJ} J. Star\'a and O. John, \emph{Some (new) counterexamples of parabolic systems}, Comment. Math. Univ. Carolin. \textbf{36} (1995), 503--510.
+\bibitem{SJM} J. Star\'a, O. John and J. Mal\'y, \emph{Counterexample to the regularity of weak solution of the quasilinear parabolic system}, Comment. Math. Univ. Carolin. \textbf{27} (1986), 123--136.
+\bibitem{SY} V. \v{S}ver\'ak and X. Yan, \emph{A singular minimizer of a smooth strongly convex functional in three dimensions}, Calc. Var. Partial Differential Equations \textbf{10} (2000), 213--221.
+\bibitem{SY2} V. \v{S}ver\'ak and X. Yan, \emph{Non-Lipschitz minimizers of smooth uniformly convex functionals}, Proc. Natl. Acad. Sci. USA \textbf{99} (2002), 15269--15276.
+\end{thebibliography}
+\end{document}
